@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender Jawa Modern</title>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter for numbers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-app: #f8fafc; /* Slate 50 */
+            --bg-card: #ffffff;
+            --primary: #2563eb; /* Blue 600 */
+            --primary-light: #eff6ff; /* Blue 50 */
+            --primary-hover: #1d4ed8; /* Blue 700 */
+            --text-main: #0f172a; /* Slate 900 */
+            --text-muted: #64748b; /* Slate 500 */
+            --text-light: #94a3b8; /* Slate 400 */
+            --border-color: #f1f5f9; /* Slate 100 */
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+            --transition-smooth: all 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0.5rem;
+        }
+
+        .number-font {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Calendar Container Widget */
+        .calendar-widget {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--bg-card);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+        }
+
+        /* Calendar Navigation Header */
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding-bottom: 0.25rem;
+        }
+
+        .title-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .month-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .javanese-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 0.1rem;
+        }
+
+        /* Navigation Buttons */
+        .btn-nav {
+            background-color: var(--bg-card);
+            border: 1px solid #e2e8f0;
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            user-select: none;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+        }
+
+        .btn-nav:hover {
+            background-color: var(--primary-light);
+            border-color: #bfdbfe;
+            color: var(--primary);
+        }
+
+        .btn-today {
+            background-color: var(--primary-light);
+            border: 1px solid #dbeafe;
+            color: var(--primary);
+            padding: 0 0.75rem;
+            height: 38px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.8rem;
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-today:hover {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .arrow-svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Weekday Grid - Highly Optimized for Mobile Space */
+        .weekdays-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 0.5rem;
+        }
+
+        .weekday-cell {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        /* Red for Sundays */
+        .weekday-cell:first-child {
+            color: #ef4444;
+        }
+
+        /* Days Grid */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.35rem;
+        }
+
+        /* Responsive Mobile Day Cell */
+        .day-cell {
+            background-color: var(--bg-card);
+            border: 1px solid #f8fafc;
+            border-radius: var(--radius-md);
+            aspect-ratio: 1 / 1.15;
+            padding: 0.35rem 0.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition-smooth);
+            user-select: none;
+        }
+
+        .day-cell:hover {
+            transform: translateY(-2px);
+            border-color: #bfdbfe;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.08);
+            z-index: 2;
+        }
+
+        .masehi-number {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            line-height: 1;
+        }
+
+        .pasaran-name {
+            font-size: 0.55rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.01em;
+            padding: 0.1rem 0.25rem;
+            border-radius: 4px;
+            max-width: 96%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            line-height: 1;
+        }
+
+        /* Pasaran Palette */
+        .badge-legi { background-color: #e6fcf5; color: #0ca678; }
+        .badge-pahing { background-color: #fff5f5; color: #e03131; }
+        .badge-pon { background-color: #fff9db; color: #f59f00; }
+        .badge-wage { background-color: #edf2ff; color: #3b5bdb; }
+        .badge-kliwon { background-color: #fff0f6; color: #d6336c; }
+
+        .jawa-number {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1;
+        }
+
+        /* Sunday style */
+        .day-cell-sunday .masehi-number {
+            color: #ef4444;
+        }
+
+        /* Faded Adjacent Months */
+        .day-cell-muted {
+            opacity: 0.35;
+            background-color: #fafafa;
+        }
+        .day-cell-muted:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: #f8fafc;
+        }
+
+        /* Today Highlight */
+        .day-cell-today {
+            background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+            border-color: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+        }
+
+        .day-cell-today .masehi-number { color: #ffffff; }
+        .day-cell-today .jawa-number { color: rgba(255, 255, 255, 0.85); }
+        .day-cell-today .pasaran-name {
+            background-color: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        /* Selected Day */
+        .day-cell-selected {
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Sleek Bottom Info Bar */
+        .bottom-info-bar {
+            background-color: #f8fafc;
+            border-radius: var(--radius-md);
+            padding: 0.65rem 0.85rem;
+            border: 1px solid #f1f5f9;
+            text-align: center;
+        }
+
+        .info-text {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.35rem 0.5rem;
+        }
+
+        .info-divider {
+            color: #cbd5e1;
+            font-weight: 300;
+        }
+
+        .info-highlight {
+            color: var(--primary);
+        }
+
+        /* Mobile specific adjustments to maximize clarity */
+        @media (max-width: 399px) {
+            .calendar-widget {
+                padding: 0.75rem;
+                gap: 0.75rem;
+                border-radius: var(--radius-md);
+            }
+            .day-cell {
+                padding: 0.25rem 0.15rem;
+                aspect-ratio: 1 / 1.2;
+            }
+            .masehi-number {
+                font-size: 0.95rem;
+            }
+            .pasaran-name {
+                font-size: 0.5rem;
+                padding: 0.05rem 0.15rem;
+            }
+            .jawa-number {
+                font-size: 0.7rem;
+            }
+            .month-title {
+                font-size: 1.05rem;
+            }
+            .javanese-subtitle {
+                font-size: 0.75rem;
+            }
+            .btn-nav, .btn-today {
+                height: 34px;
+                width: 34px;
+            }
+            .btn-today {
+                width: auto;
+                padding: 0 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Widget wrapper -->
+    <div class="calendar-widget">
+        
+        <!-- Header Controls -->
+        <div class="calendar-header">
+            <button class="btn-nav" id="btnPrevMonth" title="Bulan Sebelumnya">
+                <svg class="arrow-svg" viewBox="0 0 24 24">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+            
+            <div class="title-area">
+                <div class="month-title" id="monthTitle">Mei 2026</div>
+                <div class="javanese-subtitle" id="javaneseSubtitle">Besar 1959 - Dal</div>
+            </div>
+
+            <button class="btn-today" id="btnToday">
+                Hari Ini
+            </button>
+            
+            <button class="btn-nav" id="btnNextMonth" title="Bulan Berikutnya">
+                <svg class="arrow-svg" viewBox="0 0 24 24">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Weekday Labels -->
+        <div class="weekdays-grid">
+            <div class="weekday-cell">Ahd</div>
+            <div class="weekday-cell">Sen</div>
+            <div class="weekday-cell">Sel</div>
+            <div class="weekday-cell">Rab</div>
+            <div class="weekday-cell">Kam</div>
+            <div class="weekday-cell">Jum</div>
+            <div class="weekday-cell">Sab</div>
+        </div>
+
+        <!-- Days Grid -->
+        <div class="days-grid" id="daysGrid">
+            <!-- Programmatically injected -->
+        </div>
+
+        <!-- Bottom Sleek Info Bar -->
+        <div class="bottom-info-bar">
+            <div class="info-text" id="infoBarText">
+                Memuat detail tanggal...
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        // Calendar Maps & Data
+        const PASARAN_LIST = ["Pahing", "Pon", "Wage", "Kliwon", "Legi"];
+        const MONTHS_MASEHI = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        const MONTHS_JAWA = ["Sura", "Sapar", "Mulud", "Bakda Mulud", "Jumadilawal", "Jumadilakhir", "Rejeb", "Ruwah", "Pasa", "Sawal", "Sela", "Besar"];
+        const TAHUN_JAWA = ["Be", "Wawu", "Jimakir", "Alip", "Ehe", "Jimawal", "Je", "Dal"];
+        const DAY_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+        // State variables
+        let today = new Date();
+        let currentMonth = today.getMonth();
+        let currentYear = today.getFullYear();
+        let selectedDate = new Date(today);
+
+        // DOM elements
+        const monthTitle = document.getElementById("monthTitle");
+        const javaneseSubtitle = document.getElementById("javaneseSubtitle");
+        const daysGrid = document.getElementById("daysGrid");
+        const btnPrevMonth = document.getElementById("btnPrevMonth");
+        const btnNextMonth = document.getElementById("btnNextMonth");
+        const btnToday = document.getElementById("btnToday");
+        const infoBarText = document.getElementById("infoBarText");
+
+        /**
+         * Gregorian date to Julian Day Number (JDN)
+         */
+        function gcal2jd(y, m, d) {
+            let year = y;
+            let month = m;
+            if (month <= 2) {
+                year -= 1;
+                month += 12;
+            }
+            const a = Math.floor(year / 100);
+            const b = 2 - a + Math.floor(a / 4);
+            const jd = Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + d + b - 1524;
+            return jd;
+        }
+
+        /**
+         * Julian Day Number to Tabular Hijri / Javanese components
+         */
+        function julianToHijri(jd) {
+            const epochAstro = 1948440;
+            const l = jd - epochAstro + 10632;
+            const n = Math.floor((l - 1) / 10631);
+            let z = l - 10631 * n + 354;
+            const j = (Math.floor((10985 - z) / 5316)) * (Math.floor((50 * z) / 17719)) + 
+                      (Math.floor(z / 5670)) * (Math.floor((43 * z) / 15238));
+            z = z - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - 
+                (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+            const month = Math.floor((24 * z) / 709);
+            const day = z - Math.floor((709 * month) / 24);
+            const year = 30 * n + j - 30;
+            return { day, month, year };
+        }
+
+        /**
+         * Get Javanese Pasaran (5-day cycle)
+         */
+        function getPasaran(year, month, day) {
+            const ref = Date.UTC(1936, 2, 24); // 24 March 1936 is Tuesday Pon
+            const target = Date.UTC(year, month, day);
+            const diffDays = Math.floor((target - ref) / (24 * 60 * 60 * 1000));
+            const pasaranIdx = ((1 + (diffDays % 5)) + 5) % 5;
+            return PASARAN_LIST[pasaranIdx];
+        }
+
+        /**
+         * Map Day of Week and Pasaran to total Neptu count
+         */
+        function getNeptu(dayName, pasaranName) {
+            const dayMap = { "Minggu": 5, "Senin": 4, "Selasa": 3, "Rabu": 7, "Kamis": 8, "Jumat": 6, "Sabtu": 9 };
+            const pasaranMap = { "Legi": 5, "Pahing": 9, "Pon": 7, "Wage": 4, "Kliwon": 8 };
+            return (dayMap[dayName] || 0) + (pasaranMap[pasaranName] || 0);
+        }
+
+        /**
+         * Get full details for any Date object
+         */
+        function getDetails(date) {
+            const y = date.getFullYear();
+            const m = date.getMonth();
+            const d = date.getDate();
+
+            const pasaran = getPasaran(y, m, d);
+            const dayName = DAY_NAMES[date.getDay()];
+            
+            const jd = gcal2jd(y, m + 1, d);
+            const hijri = julianToHijri(jd);
+            
+            const sasi = MONTHS_JAWA[hijri.month - 1] || "Sura";
+            const tahun = hijri.year + 512;
+            const tahunNama = TAHUN_JAWA[tahun % 8];
+            
+            const sisa32 = tahun % 32;
+            let windu = "Sancaya";
+            if (sisa32 >= 1 && sisa32 <= 8) windu = "Adi";
+            else if (sisa32 >= 9 && sisa32 <= 16) windu = "Kuntara";
+            else if (sisa32 >= 17 && sisa32 <= 24) windu = "Sengara";
+
+            const neptuVal = getNeptu(dayName, pasaran);
+
+            return {
+                dayName,
+                pasaran,
+                tanggalJawa: hijri.day,
+                sasi,
+                tahun,
+                tahunNama,
+                windu,
+                neptu: neptuVal
+            };
+        }
+
+        /**
+         * Helper: date comparison ignoring time
+         */
+        function isSameDay(d1, d2) {
+            return d1.getDate() === d2.getDate() &&
+                   d1.getMonth() === d2.getMonth() &&
+                   d1.getFullYear() === d2.getFullYear();
+        }
+
+        /**
+         * Updates the single line bottom info panel
+         */
+        function updateBottomBar(date) {
+            const det = getDetails(date);
+            const masehiFormatted = `${date.getDate()} ${MONTHS_MASEHI[date.getMonth()]} ${date.getFullYear()}`;
+            
+            infoBarText.innerHTML = `
+                <span>${det.dayName} <span class="info-highlight">${det.pasaran}</span>, ${masehiFormatted}</span>
+                <span class="info-divider">|</span>
+                <span>${det.tanggalJawa} ${det.sasi} ${det.tahun} ${det.tahunNama}</span>
+                <span class="info-divider">|</span>
+                <span>Neptu: <span class="info-highlight">${det.neptu}</span> (${det.windu})</span>
+            `;
+        }
+
+        /**
+         * Renders the calendar month view
+         */
+        function renderCalendar() {
+            daysGrid.innerHTML = "";
+
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const startDayIdx = firstDay.getDay(); // 0 = Sunday
+            const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const prevMonthTotal = new Date(currentYear, currentMonth, 0).getDate();
+
+            // Set main titles
+            monthTitle.textContent = `${MONTHS_MASEHI[currentMonth]} ${currentYear}`;
+            
+            // Get Javanese details for the 15th to show Javanese month name in subtitle
+            const middleDate = new Date(currentYear, currentMonth, Math.min(15, totalDays));
+            const midDet = getDetails(middleDate);
+            javaneseSubtitle.textContent = `${midDet.sasi} ${midDet.tahun} - Tahun ${midDet.tahunNama} (${midDet.windu})`;
+
+            // Determine if we need 5 rows (35 cells) or 6 rows (42 cells)
+            const totalCells = startDayIdx + totalDays > 35 ? 42 : 35;
+
+            // 1. Previous month trailing days
+            for (let i = startDayIdx - 1; i >= 0; i--) {
+                const dayNum = prevMonthTotal - i;
+                const dObj = new Date(currentYear, currentMonth - 1, dayNum);
+                createCell(dObj, true);
+            }
+
+            // 2. Current month days
+            for (let dayNum = 1; dayNum <= totalDays; dayNum++) {
+                const dObj = new Date(currentYear, currentMonth, dayNum);
+                createCell(dObj, false);
+            }
+
+            // 3. Next month filler days
+            const rendered = startDayIdx + totalDays;
+            const remaining = totalCells - rendered;
+            for (let dayNum = 1; dayNum <= remaining; dayNum++) {
+                const dObj = new Date(currentYear, currentMonth + 1, dayNum);
+                createCell(dObj, true);
+            }
+        }
+
+        /**
+         * Create individual cell DOM nodes
+         */
+        function createCell(date, isMuted) {
+            const cell = document.createElement("div");
+            cell.className = "day-cell";
+
+            if (isMuted) {
+                cell.classList.add("day-cell-muted");
+            } else {
+                if (date.getDay() === 0) {
+                    cell.classList.add("day-cell-sunday");
+                }
+                if (isSameDay(date, today)) {
+                    cell.classList.add("day-cell-today");
+                }
+                if (isSameDay(date, selectedDate)) {
+                    cell.classList.add("day-cell-selected");
+                }
+            }
+
+            const det = getDetails(date);
+
+            // Gregorian Masehi Number
+            const masehiNum = document.createElement("span");
+            masehiNum.className = "masehi-number number-font";
+            masehiNum.textContent = date.getDate();
+            cell.appendChild(masehiNum);
+
+            // Javanese Pasaran label
+            const pasaranLbl = document.createElement("span");
+            pasaranLbl.className = `pasaran-name badge-${det.pasaran.toLowerCase()}`;
+            pasaranLbl.textContent = det.pasaran;
+            cell.appendChild(pasaranLbl);
+
+            // Javanese Date number
+            const jawaNum = document.createElement("span");
+            jawaNum.className = "jawa-number number-font";
+            jawaNum.textContent = det.tanggalJawa;
+            cell.appendChild(jawaNum);
+
+            // Interaction
+            cell.addEventListener("click", () => {
+                selectedDate = new Date(date);
+                currentMonth = date.getMonth();
+                currentYear = date.getFullYear();
+
+                renderCalendar();
+                updateBottomBar(selectedDate);
+            });
+
+            daysGrid.appendChild(cell);
+        }
+
+        // Navigation actions
+        btnPrevMonth.addEventListener("click", () => {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+        });
+
+        btnNextMonth.addEventListener("click", () => {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar();
+        });
+
+        btnToday.addEventListener("click", () => {
+            today = new Date();
+            selectedDate = new Date(today);
+            currentMonth = today.getMonth();
+            currentYear = today.getFullYear();
+            renderCalendar();
+            updateBottomBar(selectedDate);
+        });
+
+        // Init calendar
+        function init() {
+            renderCalendar();
+            updateBottomBar(selectedDate);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
